@@ -5,9 +5,9 @@ import PopupModal from '@/components/PopupModal'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Udawalawe Wild Safari Tours | Chaam Safari Sri Lanka',
+  title: 'Udawalawe Wild Safari with Chaam Safari Tours | Sri Lanka',
   description:
-    'Book a private Udawalawe safari jeep tour in Sri Lanka with Chaam Safari. Experience an unforgettable elephant safari and wildlife private tours.',
+    'Book a private Udawalawe safari jeep tour in Sri Lanka with Chaam Safari Tours. Experience an unforgettable elephant safari and wildlife private tours.',
   metadataBase: new URL('https://www.udawalawesafarijeep.lk'),
   alternates: { canonical: '/' },
   icons: {

@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 
-export const alt = 'Udawalawe Wild Safari Tours | Chaam Safari Sri Lanka'
+export const alt = 'Udawalawe Wild Safari with Chaam Safari Tours | Sri Lanka'
 export const size = {
   width: 1200,
   height: 630,

@@ -1,25 +1,7 @@
-{"timestamp":"00:00:01.035","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:09.720","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:09.720","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:14.738","source":"Browser","level":"LOG","message":"[PopupModal] Showing small ad for: “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:17.627","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:17.627","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:22.631","source":"Browser","level":"LOG","message":"[PopupModal] Showing small ad for: “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:56.673","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:00:58.914","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:00:58.915","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:00.961","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:01:03.443","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:03.443","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:08.419","source":"Browser","level":"LOG","message":"[PopupModal] Showing small ad for: “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:33.405","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:01:35.393","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:35.393","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:01:40.355","source":"Browser","level":"LOG","message":"[PopupModal] Showing small ad for: “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:05:26.036","source":"Server","level":"LOG","message":"✓ Compiled in 355ms"}
-{"timestamp":"00:05:34.998","source":"Server","level":"LOG","message":"✓ Compiled in 45ms"}
-{"timestamp":"00:07:19.913","source":"Server","level":"LOG","message":"✓ Compiled in 178ms"}
-{"timestamp":"00:07:42.383","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:07:42.383","source":"Browser","level":"LOG","message":"[PopupModal] Post skipped — close count is 2 or more."}
-{"timestamp":"00:07:42.383","source":"Browser","level":"LOG","message":"[PopupModal] Valid post found: WLtgUf2bE9cuC0pu8LaB “Special Safari Discount – This Week Only!”"}
-{"timestamp":"00:07:42.383","source":"Browser","level":"LOG","message":"[PopupModal] Post skipped — close count is 2 or more."}
+{"timestamp":"00:00:00.819","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:05.290","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
+{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
