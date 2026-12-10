@@ -32,6 +32,7 @@ import { GradientText } from '@/components/ui/GradientText'
 import { FacebookIcon, InstagramIcon, YoutubeIcon, TripAdvisorIcon } from '@/components/ui/social-icons'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
+import { SeasonalFooterNote, SeasonalLogoHat } from '@/src/components/seasonal/SeasonalProvider'
 
 /* ─── Constants ────────────────────────────────────────────────── */
 const WHATSAPP = '94772783223'
@@ -218,7 +219,8 @@ function Nav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (v: bo
 
   return (
     <nav className="nav">
-      <a className="brand" href="#top" aria-label="Chaam Safari & Tours home">
+      <a className="brand" href="#top" aria-label="Chaam Safari & Tours home" style={{ position: 'relative' }}>
+        <SeasonalLogoHat />
         <span>C</span>HAAM<br />SAFARI &amp; TOURS
       </a>
       <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
@@ -809,7 +811,10 @@ export default function Page() {
               </motion.a>
             ))}
           </div>
-          <p>© 2026 Chaam Safari &amp; Tours<br />Sri Lanka</p>
+          <div>
+            <p>© 2026 Chaam Safari &amp; Tours<br />Sri Lanka</p>
+            <SeasonalFooterNote />
+          </div>
           <p className="footer-credit">
             Designed &amp; developed by<br />
             <a href="https://nexcy.lk" target="_blank" rel="noopener noreferrer">NexCy Technologies</a>

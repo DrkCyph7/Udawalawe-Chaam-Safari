@@ -1,1 +1,32 @@
-{}
+{
+  "[project]/src/components/seasonal/SnowCanvas.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/seasonal/SnowCanvas.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_seasonal_SnowCanvas_tsx_20oep3v._.js"
+    ]
+  },
+  "[project]/src/components/seasonal/FestiveLights.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/seasonal/FestiveLights.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_seasonal_FestiveLights_tsx_1lfutoq._.js"
+    ]
+  },
+  "[project]/src/components/seasonal/GreetingRibbon.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/seasonal/GreetingRibbon.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_seasonal_GreetingRibbon_tsx_0pjxliw._.js"
+    ]
+  },
+  "[project]/src/components/seasonal/SnowToggle.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/seasonal/SnowToggle.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_seasonal_SnowToggle_tsx_1_q92tq._.js"
+    ]
+  },
+  "[project]/src/components/seasonal/SantaHat.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/seasonal/SantaHat.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_seasonal_SantaHat_tsx_1wcab_0._.js"
+    ]
+  }
+}

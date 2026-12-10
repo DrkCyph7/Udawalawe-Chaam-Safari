@@ -1,7 +1,16 @@
-{"timestamp":"00:00:00.819","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:05.290","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
-{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
-{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
-{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
-{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
-{"timestamp":"00:00:05.291","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
+{"timestamp":"00:00:01.234","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:07.701","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:07.702","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:07.702","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
+{"timestamp":"00:00:07.702","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:07.703","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:00:07.703","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
+{"timestamp":"00:01:17.992","source":"Server","level":"LOG","message":"✓ Compiled in 384ms"}
+{"timestamp":"00:01:48.963","source":"Browser","level":"WARN","message":"Image with src \"/safari-landscape.png\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\"eager\"` property if this image is above the fold.\nRead more: https://nextjs.org/docs/app/api-reference/components/image#loading"}
+{"timestamp":"00:01:49.042","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mImage with src \\\"/safari-landscape.png\\\" was detected as the Largest Contentful Paint (LCP). Please add the `loading=\\\"eager\\\"` property if this image is above the fold.\\nRead more: https://nextjs.org/docs/app/api-reference/components/image#loading\\u001b[39m\""}
+{"timestamp":"00:01:50.623","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:01:50.624","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:01:50.624","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
+{"timestamp":"00:01:50.624","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:01:50.624","source":"Browser","level":"LOG","message":"[PopupModal] Post \"“Special Safari Discount – This Week Only!”\" skipped — date range invalid. {\"expiry\":\"[object Date]\",\"now\":\"[object Date]\",\"start\":\"[object Date]\"}"}
+{"timestamp":"00:01:50.624","source":"Browser","level":"LOG","message":"[PopupModal] No valid (in-date-range) posts."}
