@@ -17,12 +17,14 @@ import {
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Calendar,
   Check,
   ChevronDown,
   Compass,
   MapPin,
   Menu,
   Phone,
+  Route,
   X,
 } from 'lucide-react'
 import { GOOGLE_MAPS_URL, SOCIAL_LINKS, TRIPADVISOR_URL } from '@/lib/social-links'
@@ -30,8 +32,6 @@ import { BlurText } from '@/components/ui/BlurText'
 import { CountUp } from '@/components/ui/CountUp'
 import { GradientText } from '@/components/ui/GradientText'
 import { FacebookIcon, InstagramIcon, YoutubeIcon, TripAdvisorIcon } from '@/components/ui/social-icons'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
-import { db } from '@/lib/firebase'
 import { SeasonalFooterNote, SeasonalLogoHat } from '@/src/components/seasonal/SeasonalProvider'
 
 /* ─── Constants ────────────────────────────────────────────────── */
@@ -42,6 +42,57 @@ const faqs: [string, string][] = [
   ['How long is a safari at Udawalawe?', 'The typical Udawalawe safari duration is around four hours for a half day and up to ten hours for a full day safari Udawalawe. You can book a morning, afternoon, or full-day private jeep tour depending on your schedule. The park is open daily from 6:00 AM to 6:00 PM.'],
   ['Can you arrange hotel transfers to Udawalawe?', 'Yes, we provide hotel pickup Udawalawe and nearby areas. Whether you are coming from Ella, Mirissa, Galle, Colombo or anywhere else in Sri Lanka, we can help coordinate a comfortable private transfer directly to the park gate for your private safari.'],
   ['Is a Udawalawe safari suitable for children?', 'Absolutely. A Udawalawe safari for kids is a fantastic family experience. We tailor the pace and timing for families on our private tours, with patient naturalist-guided drives and plenty of space for children to enjoy the elephants and other wildlife safely from the jeep.'],
+  ['Do you offer multi-day Sri Lanka round tours and custom itineraries?', 'Yes. Chaam Safari & Tours arranges private chauffeur-guided Sri Lanka round tours covering the Cultural Triangle, Hill Country (Kandy, Nuwara Eliya, Ella), Udawalawe and Yala safaris, and the South Coast. Every itinerary is tailored to your travel dates and pace.'],
+  ['How do tour bookings and airport pickups work?', 'You can submit a booking request directly through our website form or message us on WhatsApp with your dates and group size. We coordinate private airport pickups from Colombo (BIA), inter-city transfers, jeep safaris, and multi-day tour logistics.'],
+]
+
+type BookingType = 'Udawalawe Safari' | 'Sri Lanka Round Tour' | 'Day Tour / Transfer'
+
+const BOOKING_PACKAGES: Record<BookingType, string[]> = {
+  'Udawalawe Safari': [
+    'First light — Morning drive (~4 hrs)',
+    'Golden hour — Afternoon drive (~4 hrs)',
+    'Full day — All-day private safari (~10 hrs)',
+    'Custom Udawalawe safari',
+  ],
+  'Sri Lanka Round Tour': [
+    'Cultural & Hill Country (5–7 Days)',
+    'Wildlife & South Coast (4–6 Days)',
+    'Complete Island Loop (8–12 Days)',
+    'Custom Sri Lanka Round Tour',
+  ],
+  'Day Tour / Transfer': [
+    'Airport / Hotel Private Transfer',
+    'Ella / Galle / Yala Day Excursion',
+    'Custom Day Tour & Transfer',
+  ],
+}
+
+const ROUND_TOURS = [
+  {
+    index: '01 · 5—7 DAYS',
+    title: 'Cultural & Hill Country',
+    route: 'Colombo / BIA → Sigiriya → Kandy → Ella → Udawalawe',
+    description:
+      'Ancient rock fortresses, misty tea country, scenic train transfers, and an unhurried Udawalawe elephant safari in one private itinerary.',
+    packageValue: 'Cultural & Hill Country (5–7 Days)',
+  },
+  {
+    index: '02 · 4—6 DAYS',
+    title: 'Wildlife & South Coast',
+    route: 'Udawalawe → Yala → Mirissa → Galle Fort',
+    description:
+      'Combine Udawalawe’s elephant herds and Yala’s leopard territory with whale watching, palm-lined beaches, and historic Galle Fort.',
+    packageValue: 'Wildlife & South Coast (4–6 Days)',
+  },
+  {
+    index: '03 · 8—12 DAYS',
+    title: 'Complete Island Loop',
+    route: 'Negombo → Cultural Triangle → Hill Country → Safaris → Coast',
+    description:
+      'A fully bespoke Sri Lanka round tour with a dedicated private vehicle, English-speaking chauffeur-guide, and handpicked stays.',
+    packageValue: 'Complete Island Loop (8–12 Days)',
+  },
 ]
 
 /* ─── Typed transition presets ──────────────────────────────────── */
@@ -195,8 +246,14 @@ function AnimatedLine({ inView }: { inView: boolean }) {
 }
 
 /* ─── WhatsApp CTA Button ───────────────────────────────────────── */
-function WhatsAppButton({ label = 'Plan your safari' }: { label?: string }) {
-  const message = encodeURIComponent('Hello, I would like to plan a safari in Udawalawe.')
+function WhatsAppButton({
+  label = 'Plan your journey',
+  text = 'Hello, I would like to plan a safari or round tour with Chaam Safari & Tours.',
+}: {
+  label?: string
+  text?: string
+}) {
+  const message = encodeURIComponent(text)
   return (
     <motion.a
       className="button button-bronze"
@@ -214,8 +271,8 @@ function WhatsAppButton({ label = 'Plan your safari' }: { label?: string }) {
 
 /* ─── Navbar ────────────────────────────────────────────────────── */
 function Nav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (v: boolean) => void }) {
-  const navLabels = ['The experience', 'Park guide', 'Field notes', 'Contact']
-  const navHrefs = ['#experience', '#guide', '#journal', '#contact']
+  const navLabels = ['Safaris', 'Round tours', 'Park guide', 'Field notes', 'Contact']
+  const navHrefs = ['#experience', '#round-tours', '#guide', '#journal', '#contact']
 
   return (
     <nav className="nav">
@@ -235,7 +292,7 @@ function Nav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (v: bo
           </motion.a>
         ))}
       </div>
-      <WhatsAppButton label="Book a drive" />
+      <WhatsAppButton label="Book a tour" />
       <motion.button
         className="menu-btn"
         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -263,38 +320,48 @@ export default function Page() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number>(0)
   const [sent, setSent] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [bookingType, setBookingType] = useState<BookingType>('Udawalawe Safari')
+  const [tourPackage, setTourPackage] = useState<string>(BOOKING_PACKAGES['Udawalawe Safari'][0])
+  const [travelDate, setTravelDate] = useState('')
+  const [guests, setGuests] = useState('2')
+  const [guestName, setGuestName] = useState('')
+  const [tripNotes, setTripNotes] = useState('')
+  const bookingDateRef = useRef<HTMLInputElement>(null)
 
-  async function handleInquirySubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleBookingTypeChange(nextType: BookingType) {
+    setBookingType(nextType)
+    setTourPackage(BOOKING_PACKAGES[nextType][0])
+    if (sent) setSent(false)
+  }
+
+  function selectTourAndScroll(type: BookingType, pkg: string) {
+    setBookingType(type)
+    setTourPackage(pkg)
+    if (sent) setSent(false)
+    const contactEl = document.getElementById('contact')
+    contactEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setTimeout(() => {
+      bookingDateRef.current?.focus({ preventScroll: true })
+    }, 550)
+  }
+
+  function buildWhatsAppBookingUrl() {
+    const parts = [
+      `Hello Chaam Safari & Tours, I would like to book:`,
+      `• Type: ${bookingType}`,
+      `• Package: ${tourPackage}`,
+      travelDate ? `• Date: ${travelDate}` : null,
+      guests ? `• Guests: ${guests}` : null,
+      guestName.trim() ? `• Name: ${guestName.trim()}` : null,
+      tripNotes.trim() ? `• Details: ${tripNotes.trim()}` : null,
+    ].filter(Boolean)
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(parts.join('\n'))}`
+  }
+
+  function handleBookingSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setSending(true)
-    setError(null)
-    const form = e.currentTarget
-    const formData = new FormData(form)
-    
-    try {
-      const submitPromise = addDoc(collection(db, 'inquiries'), {
-        name: formData.get('name'),
-        contact: formData.get('contact'),
-        message: formData.get('message'),
-        status: 'new',
-        createdAt: serverTimestamp(),
-      });
-
-      const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Request timed out. Please check your network or Firebase configuration.')), 10000)
-      );
-
-      await Promise.race([submitPromise, timeoutPromise]);
-
-      setSent(true)
-      form.reset()
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An error occurred. Please try again.')
-    } finally {
-      setSending(false)
-    }
+    window.open(buildWhatsAppBookingUrl(), '_blank', 'noopener,noreferrer')
+    setSent(true)
   }
 
   const reduced = useReducedMotion()
@@ -341,7 +408,7 @@ export default function Page() {
           >
             {/* Eyebrow — blur + fade stagger */}
             <motion.p variants={heroEyebrow} className="eyebrow">
-              PRIVATE SAFARI EXPERIENCES · SRI LANKA
+              PRIVATE SAFARIS &amp; SRI LANKA ROUND TOURS
             </motion.p>
 
             {/* H1 — character-by-character cinematic reveal */}
@@ -354,7 +421,7 @@ export default function Page() {
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ ...SPRING_GENTLE, delay: 1.1 }}
             >
-              Unhurried days, expert eyes and the quiet thrill of finding elephants in their natural home.
+              Unhurried Udawalawe game drives, bespoke Sri Lanka round tours, and private island-wide bookings led by local experts.
             </motion.p>
 
             {/* CTA */}
@@ -399,7 +466,7 @@ export default function Page() {
             </em>
           </h2>
           <div className="statement-bottom">
-            <p>Chaam Safari is run by experienced local guides with over 12 years of tracking wildlife. We offer flexible, private safari Sri Lanka experiences tailored to you, away from the crowds. Enjoy an unhurried Udawalawe wildlife tour led by experts.</p>
+            <p>Chaam Safari &amp; Tours is run by experienced local guides with over 12 years of tracking wildlife. Alongside private Udawalawe safaris, we arrange bespoke Sri Lanka round tours, multi-day itineraries, and direct tour bookings tailored to your pace.</p>
             {/* Stats with CountUp */}
             <motion.div
               className="stats"
@@ -493,9 +560,14 @@ export default function Page() {
               <Compass size={28} strokeWidth={1} />
               <h3>First light</h3>
               <p>~4 hours. Private jeep, experienced naturalist guide and park entry included. Departs at 05:45&nbsp;AM.</p>
-              <motion.a href="#contact" whileHover={{ x: 3, transition: SPRING_SNAPPY }}>
+              <motion.button
+                type="button"
+                className="card-action"
+                onClick={() => selectTourAndScroll('Udawalawe Safari', BOOKING_PACKAGES['Udawalawe Safari'][0])}
+                whileHover={{ x: 3, transition: SPRING_SNAPPY }}
+              >
                 Book Udawalawe safari <ArrowUpRight size={15} />
-              </motion.a>
+              </motion.button>
             </motion.article>
 
             <motion.article
@@ -513,9 +585,14 @@ export default function Page() {
                 <span className="card-index">B</span>
                 <h3>Golden hour</h3>
                 <p>~4 hours. Private jeep, experienced naturalist guide and park entry included. Afternoon drive, golden light guaranteed.</p>
-                <motion.a href="#contact" whileHover={{ x: 3, transition: SPRING_SNAPPY }} style={{ display: 'flex', gap: '10px', marginTop: 'auto', borderBottom: '1px solid currentColor', paddingBottom: '7px', textTransform: 'uppercase', letterSpacing: '.1em', fontSize: '10px' }}>
+                <motion.button
+                  type="button"
+                  className="card-action"
+                  onClick={() => selectTourAndScroll('Udawalawe Safari', BOOKING_PACKAGES['Udawalawe Safari'][1])}
+                  whileHover={{ x: 3, transition: SPRING_SNAPPY }}
+                >
                   Book Udawalawe safari <ArrowUpRight size={15} />
-                </motion.a>
+                </motion.button>
               </div>
             </motion.article>
 
@@ -527,11 +604,87 @@ export default function Page() {
               <span className="card-index">C</span>
               <h3>Full day<br /><em>out there.</em></h3>
               <p>~10 hours. Private jeep, all-day naturalist guide and park entry included. Lunch arrangements available on request.</p>
-              <motion.a href="#contact" whileHover={{ x: 3, transition: SPRING_SNAPPY }}>
+              <motion.button
+                type="button"
+                className="card-action"
+                onClick={() => selectTourAndScroll('Udawalawe Safari', BOOKING_PACKAGES['Udawalawe Safari'][2])}
+                whileHover={{ x: 3, transition: SPRING_SNAPPY }}
+              >
                 Book Udawalawe safari <ArrowUpRight size={15} />
-              </motion.a>
+              </motion.button>
             </motion.article>
           </motion.div>
+        </SectionReveal>
+
+        {/* ── ROUND TOURS & TOUR BOOKINGS ── */}
+        <SectionReveal className="round-tours section-pad">
+          <div id="round-tours" />
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">03 / ROUND TOURS &amp; TOUR BOOKINGS</p>
+              <h2>
+                Across the island,<br />
+                <em>
+                  <BlurText
+                    text="at your pace."
+                    animateBy="words"
+                    delay={0.08}
+                  />
+                </em>
+              </h2>
+            </div>
+            <p>From airport arrival to your final coast, we arrange private chauffeur-guided round tours, custom multi-day itineraries, and day tour bookings across Sri Lanka.</p>
+          </div>
+
+          <motion.div
+            className="round-tours-grid"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+          >
+            {ROUND_TOURS.map((tour) => (
+              <motion.article
+                key={tour.title}
+                variants={staggerItem}
+                className="round-tour-card"
+                whileHover={{ y: -8, boxShadow: '0 24px 48px rgba(23,35,29,.1)', transition: SPRING_SNAPPY }}
+              >
+                <span className="round-tour-index">{tour.index}</span>
+                <h3>{tour.title}</h3>
+                <p className="round-tour-route">
+                  <Route size={14} aria-hidden="true" />
+                  <span>{tour.route}</span>
+                </p>
+                <p className="round-tour-desc">{tour.description}</p>
+                <motion.button
+                  type="button"
+                  className="round-tour-btn"
+                  onClick={() => selectTourAndScroll('Sri Lanka Round Tour', tour.packageValue)}
+                  whileHover={{ x: 3, transition: SPRING_SNAPPY }}
+                >
+                  Book this tour <ArrowUpRight size={15} />
+                </motion.button>
+              </motion.article>
+            ))}
+          </motion.div>
+
+          <div className="custom-tour-bar">
+            <div>
+              <p className="eyebrow" style={{ marginBottom: 8 }}>DAY TOURS &amp; PRIVATE TRANSFERS</p>
+              <h3>Need a custom itinerary, day tour, or airport pickup?</h3>
+              <p>Private transfers from Colombo (BIA), Ella, Galle, Mirissa, or Kandy — plus bespoke multi-day routes built around your dates.</p>
+            </div>
+            <motion.button
+              type="button"
+              className="button button-dark"
+              onClick={() => selectTourAndScroll('Day Tour / Transfer', BOOKING_PACKAGES['Day Tour / Transfer'][0])}
+              whileHover={{ y: -4, transition: SPRING_SNAPPY }}
+              whileTap={{ scale: 0.97, transition: SPRING_SNAPPY }}
+            >
+              Request custom booking <ArrowUpRight size={16} />
+            </motion.button>
+          </div>
         </SectionReveal>
 
         {/* ── QUOTE BAND — GradientText shimmer on em ── */}
@@ -557,7 +710,7 @@ export default function Page() {
           <div id="journal" />
           <div className="section-heading">
             <div>
-              <p className="eyebrow">03 / A TYPICAL MORNING</p>
+              <p className="eyebrow">04 / A TYPICAL MORNING</p>
               <h2>
                 Let the day<br />
                 <em>
@@ -680,12 +833,12 @@ export default function Page() {
           </div>
         </SectionReveal>
 
-        {/* ── CONTACT ── */}
+        {/* ── CONTACT / TOUR BOOKING ── */}
         <SectionReveal className="contact-section section-pad">
           <div id="contact" />
           <div className="contact-intro">
-            <p className="eyebrow">START A CONVERSATION</p>
-            <h2>
+            <p className="eyebrow">BOOKINGS &amp; INQUIRIES</p>
+            <h2 id="booking-heading">
               Tell us what<br />
               <em>
                 <BlurText
@@ -695,37 +848,148 @@ export default function Page() {
                 />
               </em>
             </h2>
-            <p>Dates, group size, where you are staying — or simply an idea. We will come back with honest, practical advice and help you plan the perfect Udawalawe safari.</p>
+            <p>Udawalawe safaris, multi-day Sri Lanka round tours, airport transfers, or a custom itinerary. Share your dates and group size — we will come back with honest, practical advice and confirm your booking.</p>
             <div className="contact-details">
               <a href="tel:+94772783223"><Phone size={17} /> {phone}</a>
-              <a href={`https://wa.me/${WHATSAPP}`}><span className="wa-dot" /> WhatsApp us directly</a>
+              <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer"><span className="wa-dot" /> WhatsApp us directly</a>
               <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer"><MapPin size={17} /> Get directions</a>
-              <span>Udawalawe, Sri Lanka</span>
+              <span>Udawalawe, Sri Lanka · Island-wide round tours</span>
             </div>
           </div>
-          <form className="inquiry-form" onSubmit={handleInquirySubmit}>
-            <label>Your name<input required name="name" autoComplete="name" placeholder="How should we call you?" disabled={sending || sent} onChange={() => error && setError(null)} /></label>
-            <label>Email or WhatsApp number<input required type="text" name="contact" placeholder="you@example.com or +1 234 567 8900" disabled={sending || sent} onChange={() => error && setError(null)} /></label>
-            <label>Tell us a little about your plans<textarea required name="message" rows={4} placeholder="When are you visiting? How many people? Any special interests?" disabled={sending || sent} onChange={() => error && setError(null)} /></label>
 
-            {error && <p role="alert" className="error-message" style={{ color: '#ef4444', fontSize: '0.875rem', marginTop: '0.5rem', marginBottom: '0.5rem' }}>{error}</p>}
-            
-            <motion.button
-              className="button button-dark"
-              type="submit"
-              disabled={sending || sent}
-              whileHover={sending || sent ? undefined : { y: -4, transition: SPRING_SNAPPY }}
-              whileTap={sending || sent ? undefined : { scale: 0.97, transition: SPRING_SNAPPY }}
-              style={{ opacity: sending ? 0.7 : 1, cursor: sending || sent ? 'default' : 'pointer' }}
-            >
-              {sending ? (
-                <>Sending...</>
-              ) : sent ? (
-                <><Check size={16} /> Thank you — we&apos;ll be in touch</>
-              ) : (
-                <>Send inquiry <ArrowUpRight size={16} /></>
+          <form className="inquiry-form" aria-labelledby="booking-heading" onSubmit={handleBookingSubmit}>
+            <fieldset className="booking-type-fieldset">
+              <legend>What would you like to book?</legend>
+              <div className="booking-type-options">
+                {(Object.keys(BOOKING_PACKAGES) as BookingType[]).map((type) => {
+                  const id = `booking-type-${type.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+                  return (
+                    <div className="booking-type-option" key={type}>
+                      <input
+                        type="radio"
+                        id={id}
+                        name="bookingType"
+                        value={type}
+                        checked={bookingType === type}
+                        onChange={() => handleBookingTypeChange(type)}
+                      />
+                      <label htmlFor={id}>{type}</label>
+                    </div>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <div className="form-field">
+              <label htmlFor="booking-package">Preferred experience or tour</label>
+              <select
+                id="booking-package"
+                name="tourPackage"
+                value={tourPackage}
+                onChange={(e) => {
+                  setTourPackage(e.target.value)
+                  if (sent) setSent(false)
+                }}
+              >
+                {BOOKING_PACKAGES[bookingType].map((pkg) => (
+                  <option key={pkg} value={pkg}>{pkg}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-row">
+              <div className="form-field">
+                <label htmlFor="booking-date">
+                  <Calendar size={12} aria-hidden="true" style={{ display: 'inline', marginRight: 6, verticalAlign: '-1px' }} />
+                  Preferred date
+                </label>
+                <input
+                  ref={bookingDateRef}
+                  id="booking-date"
+                  type="date"
+                  name="travelDate"
+                  value={travelDate}
+                  onChange={(e) => {
+                    setTravelDate(e.target.value)
+                    if (sent) setSent(false)
+                  }}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="booking-guests">Guests</label>
+                <input
+                  id="booking-guests"
+                  type="number"
+                  name="guests"
+                  min={1}
+                  max={30}
+                  inputMode="numeric"
+                  value={guests}
+                  onChange={(e) => {
+                    setGuests(e.target.value)
+                    if (sent) setSent(false)
+                  }}
+                  placeholder="2"
+                />
+              </div>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="booking-name">Your name <span aria-hidden="true">*</span></label>
+              <input
+                id="booking-name"
+                required
+                name="name"
+                autoComplete="name"
+                placeholder="How should we call you?"
+                value={guestName}
+                onChange={(e) => {
+                  setGuestName(e.target.value)
+                  if (sent) setSent(false)
+                }}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="booking-message">Trip details &amp; pickup location <span aria-hidden="true">*</span></label>
+              <textarea
+                id="booking-message"
+                required
+                name="message"
+                rows={4}
+                placeholder="Where are you arriving or staying? Any destinations, special requests, or questions?"
+                value={tripNotes}
+                onChange={(e) => {
+                  setTripNotes(e.target.value)
+                  if (sent) setSent(false)
+                }}
+              />
+            </div>
+
+            <div role="status" aria-live="polite" className="form-actions">
+              <motion.button
+                className="button button-bronze"
+                type="submit"
+                whileHover={{ y: -4, transition: SPRING_SNAPPY }}
+                whileTap={{ scale: 0.97, transition: SPRING_SNAPPY }}
+              >
+                {sent ? (
+                  <><Check size={16} /> WhatsApp opened — send to confirm</>
+                ) : (
+                  <>Book via WhatsApp <ArrowUpRight size={16} /></>
+                )}
+              </motion.button>
+              {sent && (
+                <a
+                  className="text-link"
+                  href={buildWhatsAppBookingUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open WhatsApp again <ArrowUpRight size={15} />
+                </a>
               )}
-            </motion.button>
+            </div>
           </form>
         </SectionReveal>
 
@@ -772,7 +1036,7 @@ export default function Page() {
 
         {/* ── FINAL CTA ── */}
         <SectionReveal className="final-cta">
-          <p className="eyebrow">THE PARK IS WAITING</p>
+          <p className="eyebrow">THE ISLAND IS WAITING</p>
           <h2>
             Go where the<br />
             <em>
@@ -783,13 +1047,13 @@ export default function Page() {
               />
             </em>
           </h2>
-          <WhatsAppButton label="Plan your safari" />
+          <WhatsAppButton label="Plan your journey" />
         </SectionReveal>
 
         {/* ── FOOTER ── */}
         <footer>
           <a className="brand" href="#top"><span>C</span>HAAM SAFARI &amp; TOURS</a>
-          <p>Private safari experiences<br />at the edge of the wild.</p>
+          <p>Private safaris &amp; Sri Lanka round tours<br />at the edge of the wild.</p>
           <div className="footer-socials" aria-label="Follow Chaam Safari & Tours">
             {(
               [
