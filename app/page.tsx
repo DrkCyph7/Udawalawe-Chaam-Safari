@@ -32,6 +32,8 @@ import { BlurText } from '@/components/ui/BlurText'
 import { CountUp } from '@/components/ui/CountUp'
 import { GradientText } from '@/components/ui/GradientText'
 import { FacebookIcon, InstagramIcon, YoutubeIcon, TripAdvisorIcon } from '@/components/ui/social-icons'
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { db } from '@/lib/firebase'
 import { SeasonalFooterNote, SeasonalLogoHat } from '@/src/components/seasonal/SeasonalProvider'
 
 /* ─── Constants ────────────────────────────────────────────────── */
@@ -320,24 +322,54 @@ export default function Page() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openFaq, setOpenFaq] = useState<number>(0)
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [bookingType, setBookingType] = useState<BookingType>('Udawalawe Safari')
   const [tourPackage, setTourPackage] = useState<string>(BOOKING_PACKAGES['Udawalawe Safari'][0])
   const [travelDate, setTravelDate] = useState('')
   const [guests, setGuests] = useState('2')
   const [guestName, setGuestName] = useState('')
-  const [tripNotes, setTripNotes] = useState('')
+  const [guestContact, setGuestContact] = useState('')
+  const [tripMessage, setTripMessage] = useState('')
+  const [lastBooking, setLastBooking] = useState<{
+    bookingType: BookingType
+    tourPackage: string
+    travelDate: string
+    guests: string
+    guestName: string
+    guestContact: string
+    tripMessage: string
+  } | null>(null)
   const bookingDateRef = useRef<HTMLInputElement>(null)
+  const bookingNameRef = useRef<HTMLInputElement>(null)
+  const bookingContactRef = useRef<HTMLInputElement>(null)
+  const bookingMessageRef = useRef<HTMLTextAreaElement>(null)
+
+  const todayIso = new Date().toISOString().split('T')[0]
 
   function handleBookingTypeChange(nextType: BookingType) {
     setBookingType(nextType)
     setTourPackage(BOOKING_PACKAGES[nextType][0])
     if (sent) setSent(false)
+    if (error) setError(null)
+  }
+
+  function resetBookingForm() {
+    setSent(false)
+    setError(null)
+    setLastBooking(null)
+    setTravelDate('')
+    setGuests('2')
+    setGuestName('')
+    setGuestContact('')
+    setTripMessage('')
   }
 
   function selectTourAndScroll(type: BookingType, pkg: string) {
     setBookingType(type)
     setTourPackage(pkg)
     if (sent) setSent(false)
+    if (error) setError(null)
     const contactEl = document.getElementById('contact')
     contactEl?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     setTimeout(() => {
@@ -346,22 +378,96 @@ export default function Page() {
   }
 
   function buildWhatsAppBookingUrl() {
+    const source = sent && lastBooking
+      ? lastBooking
+      : { bookingType, tourPackage, travelDate, guests, guestName, guestContact, tripMessage }
+
     const parts = [
-      `Hello Chaam Safari & Tours, I would like to book:`,
-      `• Type: ${bookingType}`,
-      `• Package: ${tourPackage}`,
-      travelDate ? `• Date: ${travelDate}` : null,
-      guests ? `• Guests: ${guests}` : null,
-      guestName.trim() ? `• Name: ${guestName.trim()}` : null,
-      tripNotes.trim() ? `• Details: ${tripNotes.trim()}` : null,
+      'Hello Chaam Safari & Tours, I would like to request a booking:',
+      `• Category: ${source.bookingType}`,
+      `• Package: ${source.tourPackage}`,
+      source.travelDate ? `• Preferred Date: ${source.travelDate}` : null,
+      source.guests ? `• Guests: ${source.guests}` : null,
+      source.guestName.trim() ? `• Name: ${source.guestName.trim()}` : null,
+      source.guestContact.trim() ? `• Contact: ${source.guestContact.trim()}` : null,
+      source.tripMessage.trim() ? `• Details: ${source.tripMessage.trim()}` : null,
     ].filter(Boolean)
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(parts.join('\n'))}`
   }
 
-  function handleBookingSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleInquirySubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    window.open(buildWhatsAppBookingUrl(), '_blank', 'noopener,noreferrer')
-    setSent(true)
+    if (sending || sent) return
+
+    const trimmedName = guestName.trim()
+    const trimmedContact = guestContact.trim()
+    const trimmedMessage = tripMessage.trim()
+
+    if (!trimmedName) {
+      setError('Please enter your name.')
+      bookingNameRef.current?.focus()
+      return
+    }
+    if (!trimmedContact) {
+      setError('Please enter your email address or WhatsApp number.')
+      bookingContactRef.current?.focus()
+      return
+    }
+    if (!trimmedMessage) {
+      setError('Please share a few details about your trip or pickup location.')
+      bookingMessageRef.current?.focus()
+      return
+    }
+
+    setSending(true)
+    setError(null)
+
+    const snapshot = {
+      bookingType,
+      tourPackage,
+      travelDate,
+      guests,
+      guestName: trimmedName,
+      guestContact: trimmedContact,
+      tripMessage: trimmedMessage,
+    }
+
+    try {
+      const parsedGuests = guests ? Number.parseInt(guests, 10) : null
+      const submitPromise = addDoc(collection(db, 'inquiries'), {
+        bookingType: snapshot.bookingType,
+        tourPackage: snapshot.tourPackage,
+        travelDate: snapshot.travelDate || null,
+        guests: Number.isFinite(parsedGuests) ? parsedGuests : null,
+        name: snapshot.guestName,
+        contact: snapshot.guestContact,
+        message: snapshot.tripMessage,
+        status: 'new',
+        createdAt: serverTimestamp(),
+      })
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Request timed out. Please try again or use Book via WhatsApp below.')), 10000)
+      )
+
+      await Promise.race([submitPromise, timeoutPromise])
+
+      setLastBooking(snapshot)
+      setSent(true)
+      setTravelDate('')
+      setGuests('2')
+      setGuestName('')
+      setGuestContact('')
+      setTripMessage('')
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not send your booking online. Please try again or use Book via WhatsApp below.'
+      )
+    } finally {
+      setSending(false)
+    }
   }
 
   const reduced = useReducedMotion()
@@ -857,8 +963,8 @@ export default function Page() {
             </div>
           </div>
 
-          <form className="inquiry-form" aria-labelledby="booking-heading" onSubmit={handleBookingSubmit}>
-            <fieldset className="booking-type-fieldset">
+          <form className="inquiry-form" aria-labelledby="booking-heading" onSubmit={handleInquirySubmit}>
+            <fieldset className="booking-type-fieldset" disabled={sending || sent}>
               <legend>What would you like to book?</legend>
               <div className="booking-type-options">
                 {(Object.keys(BOOKING_PACKAGES) as BookingType[]).map((type) => {
@@ -886,10 +992,8 @@ export default function Page() {
                 id="booking-package"
                 name="tourPackage"
                 value={tourPackage}
-                onChange={(e) => {
-                  setTourPackage(e.target.value)
-                  if (sent) setSent(false)
-                }}
+                onChange={(e) => setTourPackage(e.target.value)}
+                disabled={sending || sent}
               >
                 {BOOKING_PACKAGES[bookingType].map((pkg) => (
                   <option key={pkg} value={pkg}>{pkg}</option>
@@ -908,11 +1012,10 @@ export default function Page() {
                   id="booking-date"
                   type="date"
                   name="travelDate"
+                  min={todayIso}
                   value={travelDate}
-                  onChange={(e) => {
-                    setTravelDate(e.target.value)
-                    if (sent) setSent(false)
-                  }}
+                  onChange={(e) => setTravelDate(e.target.value)}
+                  disabled={sending || sent}
                 />
               </div>
               <div className="form-field">
@@ -925,11 +1028,9 @@ export default function Page() {
                   max={30}
                   inputMode="numeric"
                   value={guests}
-                  onChange={(e) => {
-                    setGuests(e.target.value)
-                    if (sent) setSent(false)
-                  }}
+                  onChange={(e) => setGuests(e.target.value)}
                   placeholder="2"
+                  disabled={sending || sent}
                 />
               </div>
             </div>
@@ -937,6 +1038,7 @@ export default function Page() {
             <div className="form-field">
               <label htmlFor="booking-name">Your name <span aria-hidden="true">*</span></label>
               <input
+                ref={bookingNameRef}
                 id="booking-name"
                 required
                 name="name"
@@ -945,49 +1047,95 @@ export default function Page() {
                 value={guestName}
                 onChange={(e) => {
                   setGuestName(e.target.value)
-                  if (sent) setSent(false)
+                  if (error) setError(null)
                 }}
+                disabled={sending || sent}
+              />
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="booking-contact">Email or WhatsApp number <span aria-hidden="true">*</span></label>
+              <input
+                ref={bookingContactRef}
+                id="booking-contact"
+                required
+                type="text"
+                name="contact"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="you@example.com or +1 234 567 8900"
+                value={guestContact}
+                onChange={(e) => {
+                  setGuestContact(e.target.value)
+                  if (error) setError(null)
+                }}
+                disabled={sending || sent}
               />
             </div>
 
             <div className="form-field">
               <label htmlFor="booking-message">Trip details &amp; pickup location <span aria-hidden="true">*</span></label>
               <textarea
+                ref={bookingMessageRef}
                 id="booking-message"
                 required
                 name="message"
                 rows={4}
                 placeholder="Where are you arriving or staying? Any destinations, special requests, or questions?"
-                value={tripNotes}
+                value={tripMessage}
                 onChange={(e) => {
-                  setTripNotes(e.target.value)
-                  if (sent) setSent(false)
+                  setTripMessage(e.target.value)
+                  if (error) setError(null)
                 }}
+                disabled={sending || sent}
               />
             </div>
 
+            {error && (
+              <p role="alert" className="error-message" style={{ color: '#b91c1c', fontSize: '0.875rem', margin: 0 }}>
+                {error}
+              </p>
+            )}
+
             <div role="status" aria-live="polite" className="form-actions">
               <motion.button
-                className="button button-bronze"
+                className="button button-dark"
                 type="submit"
+                disabled={sending || sent}
+                whileHover={sending || sent ? undefined : { y: -4, transition: SPRING_SNAPPY }}
+                whileTap={sending || sent ? undefined : { scale: 0.97, transition: SPRING_SNAPPY }}
+                style={{ opacity: sending ? 0.7 : 1, cursor: sending || sent ? 'default' : 'pointer' }}
+              >
+                {sending ? (
+                  <>Sending...</>
+                ) : sent ? (
+                  <><Check size={16} /> Booking request received — we&apos;ll be in touch</>
+                ) : (
+                  <>Send booking request <ArrowUpRight size={16} /></>
+                )}
+              </motion.button>
+
+              <motion.a
+                className="button button-outline"
+                href={buildWhatsAppBookingUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
                 whileHover={{ y: -4, transition: SPRING_SNAPPY }}
                 whileTap={{ scale: 0.97, transition: SPRING_SNAPPY }}
               >
-                {sent ? (
-                  <><Check size={16} /> WhatsApp opened — send to confirm</>
-                ) : (
-                  <>Book via WhatsApp <ArrowUpRight size={16} /></>
-                )}
-              </motion.button>
+                Book via WhatsApp <ArrowUpRight size={16} />
+              </motion.a>
+
               {sent && (
-                <a
+                <button
+                  type="button"
                   className="text-link"
-                  href={buildWhatsAppBookingUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  onClick={resetBookingForm}
+                  style={{ background: 'transparent', border: 0, borderBottom: '1px solid currentColor', padding: '4px 0', color: 'var(--ink)' }}
                 >
-                  Open WhatsApp again <ArrowUpRight size={15} />
-                </a>
+                  New booking
+                </button>
               )}
             </div>
           </form>
@@ -1092,7 +1240,13 @@ export default function Page() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.9, ...SPRING_SMOOTH }}
         >
-          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a
+            href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello Chaam Safari & Tours, I would like to book a safari or round tour.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            WhatsApp
+          </a>
           <a href="tel:+94772783223">Call us</a>
           <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">Directions</a>
         </motion.div>

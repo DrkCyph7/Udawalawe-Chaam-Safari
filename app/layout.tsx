@@ -176,7 +176,7 @@ const faqSchema = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="bg-background" suppressHydrationWarning>
+    <html lang="en" className="bg-background">
       <head>
         <script
           type="application/ld+json"
